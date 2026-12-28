@@ -1,0 +1,17 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  dylib:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: xxd -i script.js > script.h
+      - run: >
+          xcrun -sdk iphoneos clang -arch arm64
+          -miphoneos-version-min=14.0 -dynamiclib -fobjc-arc wrapper.m
+          -framework Foundation -framework JavaScriptCore
+          -install_name @rpath/libscript.dylib -o libscript.dylib
+      - uses: actions/upload-artifact@v4
+        with:
+          name: libscript
+          path: libscript.dylib
